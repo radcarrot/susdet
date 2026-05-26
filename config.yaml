@@ -1,0 +1,68 @@
+video:
+  source: "input/"     # folder path (processes all videos) OR specific file OR 0 for webcam
+  frame_skip: 3        # process every Nth frame (3 = every 3rd)
+  buffer_seconds: 5    # rolling frame buffer duration
+
+output:
+  enabled: true        # save annotated video per input
+  dir: "output/"       # output folder (created if missing)
+  codec: "mp4v"        # fourcc: mp4v (compat) or avc1/H264 (smaller files)
+
+detection:
+  model: "yolo26m.pt"            # bag/person detector
+  pose_model: "yolo26m-pose.pt"  # person pose + wrist keypoints
+  tracker: "bytetrack.yaml"
+  device: "cuda"
+  confidence: 0.25               # lower = more detections (incl. partial/occluded)
+  pose_kp_confidence: 0.05       # very low — keep occluded wrists during reach-into-bag
+  pose_crop_padding_px: 15       # extra px around person crop before pose inference
+
+loitering:
+  enabled: false               # toggle Track 1 (loitering) on/off
+  threshold_seconds: 5.0       # short demo clips — lower to fire within 17-22s videos
+
+concealment:
+  overlap_threshold_seconds: 0.5   # fire after 0.5s wrist-in-bag (was 1.0)
+  vlm_cooldown_seconds: 10.0       # short cooldown so multiple events show in same clip
+  containment_threshold: 0.15      # legacy bbox metric (unused in pose mode)
+  bag_padding_px: 25               # expand bag bbox before wrist-in-box check
+  wrist_smoothing_alpha: 0.5       # EMA: 0=no update (full smoothing), 1=no smoothing
+
+motion:
+  history_seconds: 2.0             # wrist velocity computed over last N seconds
+
+disappearance:
+  enabled: true
+  missing_threshold_seconds: 1.5   # item gone >N seconds = "disappeared"
+  min_stable_seconds: 0.5          # require item visible for >N sec before tracking
+  proximity_radius_px: 150.0       # wrist within N px of last-known item location = correlated
+
+shelves:
+  enabled: true                    # set true after defining ROIs below
+  min_dwell_seconds: 0.2           # min wrist contact time inside shelf to register interaction
+  pickup_memory_seconds: 8.0       # SUSPICIOUS -> bag entry within N sec = correlated concealment
+  tracking_timeout_seconds: 3.0    # after shelf exit, track wrist destination for N sec
+  torso_radius_px: 120.0           # wrist within N px of torso center = "near body"
+  pocket_extra_radius_px: 60.0     # extra radius below hips for pocket zone detection
+  # ROIs are polygon points in frame pixel coords. Define per camera angle.
+  # Each shelf is a list of [x, y] vertices (closed polygon, min 3 points).
+  rois: []
+  # Example — uncomment and tune to YOUR video frame:
+  # rois:
+  #   - [[100, 200], [400, 200], [400, 500], [100, 500]]   # rectangular shelf
+  #   - [[500, 150], [780, 180], [770, 480], [490, 460]]   # quad (perspective)
+
+vlm:
+  mock_mode: true
+  base_url: "https://api.openai.com/v1"
+  api_key: ""
+  model: "gpt-4o"
+  frames_to_send: 10
+
+behavior_model:
+  export_sequences: false
+  sequence_output_dir: "sequence_data/"
+  sequence_length: 60
+  sequence_stride: 15
+  export_label: "unlabeled"
+  recent_disappearance_seconds: 3.0

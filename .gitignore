@@ -1,0 +1,34 @@
+# secrets — never commit API keys
+.env
+*.key
+
+# video files
+*.mp4
+*.avi
+*.mov
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# YOLO weights (large binaries)
+*.pt
+*.onnx
+
+# IDE / tooling
+.claude/
+.omc/
+.pytest_cache/
+AGENTS.md
+CLAUDE.md
+beginprompt.md
+
+# data / outputs
+input/
+output/
+data/
+sequence_data/

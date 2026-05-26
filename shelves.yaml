@@ -1,0 +1,20 @@
+# Per-video shelf ROIs — populated by `python main.py --pick-roi`
+# null = no ROI tracking (moving camera or no shelves visible)
+
+sl1.mp4:
+- - [136, 62]
+  - [289, 115]
+  - [289, 423]
+  - [125, 425]
+sl2.mp4:
+- - [181, 402]
+  - [441, 424]
+  - [465, 70]
+  - [325, 61]
+- - [532, 100]
+  - [609, 312]
+  - [688, 306]
+  - [760, 205]
+  - [659, 63]
+  - [547, 63]
+sl3.mp4: null
